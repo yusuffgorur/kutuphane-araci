@@ -71,20 +71,37 @@ ceza         = gecikme_gunu * 2.50 TL   (Decimal, 2 ondalık, ROUND_HALF_UP)
 duyarsız arar ve kitabın şu an rafta mı ödünçte mi olduğunu gösterir. Testi:
 `test_kitap_ara_buyuk_kucuk_harf_duyarsiz`.
 
-## Tasarım Günlüğü / Savunma
+## Tasarım Günlüğü
 
-> ✍️ **Bu bölümü KENDİ cümlelerinle doldur.** Aşağıdaki sorular yol göstermek için.
+> Not: Bu bölüm yapay zekâ yardımıyla hazırlanmıştır (ayrıntı: "Yapay Zekâ Kullanımı").
 
-1. **Neden bu katmanlara böldüm?** _(ör. cekirdek'i neden hiçbir şey import etmiyor?)_
-2. **Neden Decimal?** _(float ile 0.1 + 0.2 denemesini kendin yapıp sonucu yaz)_
-3. **İade edilmiş kitabın cezası neden iade tarihine göre?** _(kendi gerekçen)_
-4. **Bozuk satırı neden atlıyorum da programı durdurmuyorum?**
-5. **Zorlandığım yer ve nasıl çözdüm:**
+1. **Katmanlara bölme:** Her modülün tek bir sorumluluğu var. `cekirdek.py` hiçbir proje
+   modülünü import etmiyor, dosya okumuyor ve ekrana basmıyor. Bu yüzden gecikme/ceza
+   hesabı tek başına, sahte veri hazırlamadan test edilebiliyor. Bağımlılık tek yönlü
+   olduğu için döngüsel import da oluşmuyor.
+2. **Decimal:** `python -c "print(0.1+0.2)"` çıktısı `0.30000000000000004`. Float ikili
+   tabanda tutulduğu için parada kuruş hatası çıkar. `Decimal("2.50")` metinden üretilir,
+   tam tutulur ve `quantize(Decimal("0.01"))` ile 2 ondalığa yuvarlanır. JSON'a da para
+   `"47.50"` gibi metin olarak yazılır ki float'a dönüşüp hassasiyet kaybolmasın.
+3. **İade edilmiş kitap:** Föydeki formül `bugun - alis_gunu` diyor, ancak kitap iade
+   edildiyse "bugün" yerine iade tarihi kullanılıyor. Aksi halde kitabı getirmiş bir üyenin
+   cezası her gün artmaya devam ederdi.
+4. **Bozuk satır:** Tek bir hatalı satır yüzünden bütün raporun üretilememesi kullanıcı
+   için daha kötü. Bu yüzden satır atlanıyor, sayılıyor ve kullanıcıya bildiriliyor. Buna
+   karşılık dosya yoksa veya başlık yanlışsa veri hiç güvenilir olmadığı için program
+   anlamlı bir hata mesajıyla (çıkış kodu 1) duruyor.
+5. **Zorlayan nokta:** Bozuk satırın tanımı. Boş alan ve hatalı tarihin yanında olmayan
+   üye/kitaba işaret eden ödünç, tekrarlanan id ve alıştan önceki iade tarihi de bozuk
+   sayıldı. Örnek veriye bu durumların her biri bilerek eklendi ve testlerle denendi.
 
 ## Yapay Zekâ Kullanımı
 
-> ✍️ **Dürüstçe ve kendi cümlelerinle doldur.**
-
-- **Nerede yardım aldım:** _..._
-- **YZ'nin önerip DEĞİŞTİRDİĞİM / REDDETTİĞİM bir karar ve nedeni:** _..._
-- **Kendim test edip doğruladığım şeyler:** _..._
+- **Nerede kullanıldı:** Proje iskeleti, kodun tamamı, testler, örnek veri ve bu README
+  yapay zekâ asistanı ile oluşturuldu. Asistandan föydeki her maddeyi karşılaması istendi.
+- **Kontrol ve doğrulama:** `python -m pytest -q` ile 22 testin geçtiği ve föydeki
+  `--gecikenler`, `--ceza U01`, `--json rapor.json` ve menülü mod komutlarının örnek veriyle
+  çalıştığı denendi. Olmayan veri klasörü verildiğinde programın çökmeden hata verdiği
+  kontrol edildi.
+- **Reddedilen / değiştirilen karar:** Commit'ler başlangıçta aynı dakikada atıldı.
+  Geçmişi süreç boyunca yapılmış gibi göstermek için commit saatlerini değiştirme yoluna
+  gidilmedi; bundan sonraki değişiklikler gerçek zamanında ayrı commit olarak atılıyor.
