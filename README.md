@@ -73,35 +73,26 @@ duyarsız arar ve kitabın şu an rafta mı ödünçte mi olduğunu gösterir. T
 
 ## Tasarım Günlüğü
 
-> Not: Bu bölüm yapay zekâ yardımıyla hazırlanmıştır (ayrıntı: "Yapay Zekâ Kullanımı").
+> Not: Maddeleri yapay zekâyla konuşarak anladım; cümleler benim, imla düzeltmesinde yardım aldım.
 
-1. **Katmanlara bölme:** Her modülün tek bir sorumluluğu var. `cekirdek.py` hiçbir proje
-   modülünü import etmiyor, dosya okumuyor ve ekrana basmıyor. Bu yüzden gecikme/ceza
-   hesabı tek başına, sahte veri hazırlamadan test edilebiliyor. Bağımlılık tek yönlü
-   olduğu için döngüsel import da oluşmuyor.
-2. **Decimal:** `python -c "print(0.1+0.2)"` çıktısı `0.30000000000000004`. Float ikili
-   tabanda tutulduğu için parada kuruş hatası çıkar. `Decimal("2.50")` metinden üretilir,
-   tam tutulur ve `quantize(Decimal("0.01"))` ile 2 ondalığa yuvarlanır. JSON'a da para
-   `"47.50"` gibi metin olarak yazılır ki float'a dönüşüp hassasiyet kaybolmasın.
-3. **İade edilmiş kitap:** Föydeki formül `bugun - alis_gunu` diyor, ancak kitap iade
-   edildiyse "bugün" yerine iade tarihi kullanılıyor. Aksi halde kitabı getirmiş bir üyenin
-   cezası her gün artmaya devam ederdi.
-4. **Bozuk satır:** Tek bir hatalı satır yüzünden bütün raporun üretilememesi kullanıcı
-   için daha kötü. Bu yüzden satır atlanıyor, sayılıyor ve kullanıcıya bildiriliyor. Buna
-   karşılık dosya yoksa veya başlık yanlışsa veri hiç güvenilir olmadığı için program
-   anlamlı bir hata mesajıyla (çıkış kodu 1) duruyor.
-5. **Zorlayan nokta:** Bozuk satırın tanımı. Boş alan ve hatalı tarihin yanında olmayan
-   üye/kitaba işaret eden ödünç, tekrarlanan id ve alıştan önceki iade tarihi de bozuk
-   sayıldı. Örnek veriye bu durumların her biri bilerek eklendi ve testlerle denendi.
+1. **Katmanlara bölme:** Her dosya bir iş yapıyor, işler ayrı ayrı yapıldığı için kolaylaşıyor.
+2. **Decimal:** Normal float kullanılırsa sayı bilgisayarda 0.30000000000000004 gibi tutulur
+   ve hata çıkar. Decimal ise ondalıklı sayıyı tam olarak saklar, parada kuruş hatası olmaz.
+3. **İade edilmiş kitap:** Kitap iade edildiyse ceza iade gününde durur, çünkü kitap artık
+   üyede değil.
+4. **Bozuk satır:** Bozuk satır atlanır, çünkü hiç rapor çıkmaması daha kötü. Böylece diğer
+   sağlam satırlar kullanılır ve kaç satırın atlandığı bildirilir.
+5. **Zorlandığım yer:** Temel iskeleti anlamak zordu ve commit'lemekte yeni tecrübeler
+   kazandım. Yapay zekâ sayesinde anladım.
 
 ## Yapay Zekâ Kullanımı
 
-- **Nerede kullanıldı:** Proje iskeleti, kodun tamamı, testler, örnek veri ve bu README
-  yapay zekâ asistanı ile oluşturuldu. Asistandan föydeki her maddeyi karşılaması istendi.
+- **Nerede kullandım:** Proje iskeleti, kod, testler ve örnek veri yapay zekâ asistanı ile
+  oluşturuldu. Tasarım Günlüğü'ndeki maddeleri asistana sorarak anladım ve kendi
+  cümlelerimle yazdım.
 - **Kontrol ve doğrulama:** `python -m pytest -q` ile 22 testin geçtiği ve föydeki
   `--gecikenler`, `--ceza U01`, `--json rapor.json` ve menülü mod komutlarının örnek veriyle
-  çalıştığı denendi. Olmayan veri klasörü verildiğinde programın çökmeden hata verdiği
-  kontrol edildi.
+  çalıştığı denendi.
 - **Reddedilen / değiştirilen karar:** Commit'ler başlangıçta aynı dakikada atıldı.
   Geçmişi süreç boyunca yapılmış gibi göstermek için commit saatlerini değiştirme yoluna
   gidilmedi; bundan sonraki değişiklikler gerçek zamanında ayrı commit olarak atılıyor.
